@@ -8,9 +8,27 @@ API: https://book.anhtester.com/swagger
 
 Tổng hợp mobile-app-demo: https://github.com/anhtester/mobile-app-demo
 
+Tải APK Android: https://github.com/anhtester/mobile-app-book/releases/latest
+
 ---
 
 App "Book AnhTester" (quản lý sách, user, khuyến mãi, thể loại, giỏ hàng, đơn hàng) dùng để thực hành kiểm thử UI và mobile (Appium). App là **Hybrid**: giao diện React 19 + Vite + MUI chạy trong WebView, đóng gói Android/iOS bằng **Capacitor 7** (`appId: com.anhtester.book`). Bản build gọi API production `https://book.anhtester.com`.
+
+## Tải APK cài sẵn (không cần build)
+
+Chỉ cần luyện test Appium trên Android thì tải APK có sẵn, không phải cài Bun, JDK hay build:
+
+- Bản mới nhất: [book-anhtester-1.0.0.apk](https://github.com/anhtester/mobile-app-book/releases/download/v1.0.0/book-anhtester-1.0.0.apk) (package `com.anhtester.book`, khoảng 7,5 MB)
+- Ghi chú các thay đổi và các bản trước: [Releases](https://github.com/anhtester/mobile-app-book/releases)
+
+Cài lên emulator hoặc điện thoại đang cắm (cần `adb`, xem [Yêu cầu](#1-yêu-cầu)):
+
+```powershell
+adb install -r book-anhtester-1.0.0.apk
+```
+
+APK ký bằng debug keystore. Nếu báo `INSTALL_FAILED_UPDATE_INCOMPATIBLE` thì máy đang có bản `com.anhtester.book` ký bằng key khác: chạy `adb uninstall com.anhtester.book` rồi cài lại. Muốn sửa code hoặc build iOS thì làm theo các mục bên dưới.
+
 ## Mục lục
 
 1. [Yêu cầu](#1-yêu-cầu)
