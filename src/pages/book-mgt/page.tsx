@@ -89,7 +89,7 @@ export function BookView() {
     data: categories = [],
     error: categoriesError,
     request: requestCategories,
-  } = useRequest(Category.get);
+  } = useRequest(auth ? Category.get : Category.getAvailable);
 
   // Băng rôn chỉ gọi một lần: lỗi lúc mở trang (backend đang khởi động, mất mạng) là kẹt
   // "0 books / 0 categories" dù danh sách bên dưới tải lại được (thấy trên emulator 2026-11-24).

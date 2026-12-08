@@ -98,7 +98,10 @@ export function FilterBook({
   const { setId, id } = useEdit();
   // Category.get là hàm cố định. Từng viết `() => Category.get()`: React Compiler bỏ qua component
   // này thì mỗi lần render gọi /category-book lại ⇒ vòng lặp hàng nghìn request (2026-11-25)
-  const { data = [], request, setData, error } = useRequest(Category.get);
+  // Khách chỉ thấy sách AVAILABLE nên số trên pill phải đếm theo đó (Category.getAvailable)
+  const { data = [], request, setData, error } = useRequest(
+    auth ? Category.get : Category.getAvailable
+  );
 
   // Lỗi lúc mở trang (backend khởi động, mất mạng) thì hàng tab kẹt ở "All": gọi lại khi danh sách tải xong
   useEffect(() => {
