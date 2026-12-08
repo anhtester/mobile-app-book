@@ -45,8 +45,8 @@ APK ký bằng debug keystore. Nếu báo `INSTALL_FAILED_UPDATE_INCOMPATIBLE` t
 | [Git](https://git-scm.com) | Clone repo | |
 | [Bun](https://bun.sh) | Cài thư viện, chạy mọi script | Windows: `powershell -c "irm bun.sh/install.ps1 \| iex"`; macOS/Linux: `curl -fsSL https://bun.sh/install \| bash`. Cài xong **mở lại terminal** |
 | JDK **21** | Build APK | Capacitor 7 bắt buộc JDK 21 (JDK 17 báo `invalid source release: 21`) |
-| Android Studio + Android SDK | Build APK, emulator, `adb` | Đặt biến môi trường `ANDROID_HOME` (VD `C:\Users\<user>\AppData\Local\Android\Sdk`), thêm `platform-tools` và `emulator` vào `PATH` |
-| macOS + Xcode + CocoaPods | Build iOS | Chỉ build iOS được trên Mac |
+| Android Studio + Android SDK | Build APK, emulator, `adb` | Đặt biến môi trường `ANDROID_HOME` (VD `C:\Users\<user>\AppData\Local\Android\Sdk`), thêm `platform-tools` và `emulator` vào `PATH`. App chạy trên Android **6.0 (API 23)** trở lên |
+| macOS + Xcode + CocoaPods | Build iOS | Chỉ build iOS được trên Mac. App chạy trên **iOS 14.0** trở lên |
 
 Kiểm nhanh:
 
@@ -150,6 +150,52 @@ bunx cap open android
 
 Chọn thiết bị rồi bấm **Run** là Android Studio tự build và cài bản debug.
 
+### 3.6 Live reload: sửa code thấy ngay trên emulator
+
+Bình thường mỗi lần sửa code phải build lại APK. Với live reload, app trên emulator tải giao diện thẳng từ web dev chạy trên máy tính, nên sửa file trong `src/` rồi lưu là app tự tải lại. Cách này chỉ dùng cho **emulator** vì `10.0.2.2` là địa chỉ của máy tính khi nhìn từ emulator.
+
+Terminal 1, bật web dev ở cổng 3040 và để nguyên:
+
+```powershell
+bun run dev:live
+```
+
+Terminal 2, trỏ app về web dev rồi build và cài bản debug:
+
+```powershell
+bun run sync:android:live
+```
+
+```powershell
+cd android; .\gradlew.bat assembleDebug; cd ..
+```
+
+```powershell
+adb install -r android\app\build\outputs\apk\debug\app-debug.apk; adb shell am start -n com.anhtester.book.local/com.anhtester.book.MainActivity
+```
+
+Web dev gọi API nào là do file `.env`:
+
+| `.env` | Web dev gọi |
+|---|---|
+| Không có file `.env`, hoặc file không có dòng `VITE_API_URL` | API production `https://book.anhtester.com` (mặc định khi mới clone) |
+| `VITE_API_URL=` để rỗng (chép từ `.env.example`) | `/api` qua proxy Vite sang backend chạy local ở `http://localhost:4566` |
+
+> **Xong live reload phải đóng gói lại.** `sync:android:live` ghi địa chỉ `http://10.0.2.2:3040` vào cấu hình Capacitor trong project Android, và cả bản debug lẫn release đều đọc cấu hình đó. Trước khi build APK để cài hoặc gửi người khác, chạy lại `bun run build:android`. Nếu quên, app sẽ báo *Webpage not available* khi không có web dev chạy.
+
+### 3.7 Đổi phiên bản khi ra bản mới
+
+Sửa trong `android/app/build.gradle`, mục `defaultConfig`:
+
+```gradle
+versionCode 2          // số nguyên, mỗi bản mới phải lớn hơn bản trước
+versionName "1.0.1"    // chuỗi hiện cho người dùng
+```
+
+Android không cho cài đè bản có `versionCode` nhỏ hơn bản đang có trên máy (lỗi `INSTALL_FAILED_VERSION_DOWNGRADE`). Bản debug tự thêm đuôi `-local` vào `versionName`.
+
+Sau đó build lại (`bun run build:android` rồi làm như mục 3.4) và đặt tên file APK theo phiên bản, ví dụ `book-anhtester-1.0.1.apk`. iOS đổi phiên bản trong Xcode (mục 4).
+
 ## 4. Build và chạy trên iPhone (macOS)
 
 Chỉ làm được trên Mac có Xcode, Command Line Tools (`xcode-select --install`), CocoaPods (`brew install cocoapods`) và Bun.
@@ -164,7 +210,10 @@ bunx cap open ios            # mở ios/App/App.xcworkspace (KHÔNG mở .xcodep
 Trong Xcode: target **App** → *Signing & Capabilities* → chọn **Team**, đổi Bundle Identifier nếu Apple ID của bạn báo trùng → chọn simulator hoặc iPhone → **Run**.
 
 - iPhone thật lần đầu: bật **Developer Mode** (Cài đặt → Quyền riêng tư & Bảo mật). Dùng Apple ID miễn phí thì vào Cài đặt → Cài đặt chung → Quản lý VPN & thiết bị → tin cậy chứng chỉ nhà phát triển (app chạy được 7 ngày).
+- Simulator hoặc iPhone phải chạy **iOS 14.0** trở lên.
 - Sửa code xong: chạy lại `bun run build:ios` rồi Run (chỉ cần `pod install` lại khi thêm/đổi plugin Capacitor).
+- Live reload trên simulator: chạy `bun run dev:live` (để nguyên terminal đó), rồi ở terminal khác chạy `bun run sync:ios:live` và bấm Run trong Xcode. App tải giao diện từ `http://localhost:3040`, cách chọn API giống mục 3.6. Xong nhớ chạy lại `bun run build:ios` trước khi build bản để cài.
+- Đổi phiên bản: target **App** → *General* → *Identity*, sửa **Version** (giống `versionName` của Android, VD `1.0.1`) và **Build** (số nguyên tăng dần, giống `versionCode`).
 - Menu "Exit app" chỉ có trên Android (Apple không cho app tự thoát).
 
 ## 5. Gợi ý cho Appium
@@ -196,6 +245,8 @@ App có 2 ngôn ngữ (vi/en): `id` không đổi theo ngôn ngữ, còn chữ h
 | `Unable to establish loopback connection` khi chạy Gradle (Windows) | Đường dẫn TEMP quá dài: tạo thư mục `C:\gtmp` rồi `$env:TEMP='C:\gtmp'; $env:TMP='C:\gtmp'; $env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\gtmp'` |
 | `cap sync` báo thiếu web assets | Chưa có `dist/`: chạy `bun run build:android` (không chạy riêng `cap sync`) |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Bản đang cài ký bằng key khác: `adb uninstall com.anhtester.book` (mất dữ liệu app) rồi cài lại |
+| `INSTALL_FAILED_VERSION_DOWNGRADE` | APK định cài có `versionCode` nhỏ hơn bản trên máy: gỡ bản cũ, hoặc tăng `versionCode` (mục 3.7) |
+| App báo *Webpage not available*, `http://10.0.2.2:3040`, `ERR_ADDRESS_UNREACHABLE` hoặc `ERR_CONNECTION_REFUSED` | APK đang ở chế độ live reload. Đang live reload thì kiểm tra `bun run dev:live` còn chạy; emulator vừa bật chưa có mạng thì đợi vài giây rồi mở lại app. Không dùng live reload nữa thì chạy `bun run build:android` rồi build lại APK (mục 3.6) |
 | Git Bash: `adb shell ... /sdcard/...` bị đổi đường dẫn | Đặt `MSYS_NO_PATHCONV=1` trước lệnh, hoặc dùng PowerShell |
 
 ## License
