@@ -10,6 +10,8 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 import { usePathname } from 'src/routes/hooks';
 
+import { DesktopBridge } from 'src/desktop/desktop-bridge';
+
 const ThemeProvider = lazy(() => import('src/theme/theme-provider'));
 
 const ConfigDialog = lazy(() => import('./components/dialog-confirm/confirm-dialog'));
@@ -59,6 +61,8 @@ export default function App({ children }: AppProps) {
         {children}
       </LocalizationProvider>
       <ConfigDialog />
+      {/* Chỉ bản desktop (Electron): đồng bộ ngôn ngữ menu cửa sổ, hiện % khi đổi tỉ lệ giao diện */}
+      <DesktopBridge />
       {/* Toast ở trên cùng, ngay dưới thanh đầu trang: không che nút thêm mới (FAB) và thanh tab đáy */}
       <Toaster
         position="top-center"

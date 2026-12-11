@@ -81,6 +81,18 @@ export const en = {
     logout: 'Logout',
     menu: 'Account menu',
   },
+  // Bản desktop (Electron): tỉ lệ giao diện kiểu Telegram (src/desktop/zoom-control.tsx)
+  desktop: {
+    zoom: {
+      button: 'Interface scale: {{value}}%',
+      title: 'Interface scale',
+      description: 'Make the text and the whole interface bigger or smaller.',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      reset: 'Reset to 100%',
+      shortcuts: 'Shortcuts: {{mod}} + / {{mod}} − / {{mod}} 0, or {{mod}} + mouse wheel',
+    },
+  },
   auth: {
     ...authNs,
     backToHome: 'Back to home',

@@ -4,6 +4,8 @@ import { useCallback } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 
+import { ZoomControl } from 'src/desktop/zoom-control';
+
 import { Logo } from 'src/components/logo';
 
 import { Footer } from './footer';
@@ -54,6 +56,8 @@ export function MobileLayout({
       ),
       rightArea: (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          {/* Chỉ bản desktop: tỉ lệ giao diện (tự ẩn trên Android / iOS / web) */}
+          <ZoomControl />
           <LanguageSwitch />
           <CartButton />
           {/** @slot Account drawer */}

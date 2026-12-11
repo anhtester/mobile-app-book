@@ -39,3 +39,5 @@ knip.jsonc
 bun.lock
 package-lock.json
 android
+# Electron (bản desktop)
+release

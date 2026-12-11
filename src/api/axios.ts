@@ -2,15 +2,20 @@ import qs from 'qs';
 import rootAxios from 'axios';
 
 import { useAuth } from 'src/store/auth';
+import { isDesktop } from 'src/desktop/desktop';
 
 const PRODUCTION_URL = 'https://book.anhtester.com';
 
 // Bản build (build, build:android, build:ios) LUÔN dùng production, bỏ qua mọi .env.
 // Chỉ khi `bun run dev` mới đọc VITE_API_URL từ .env. Đặt rỗng để gọi `/api` tương đối,
 // đi qua proxy của Vite sang backend localhost:4566 (backend không bật CORS).
-export const URLBASE = import.meta.env.PROD
-  ? PRODUCTION_URL
-  : (import.meta.env.VITE_API_URL ?? PRODUCTION_URL);
+// Bản desktop (Electron) luôn gọi `/api` tương đối: main process chuyển tiếp sang backend
+// (electron/main.cjs), dev thì qua proxy Vite.
+export const URLBASE = isDesktop
+  ? ''
+  : import.meta.env.PROD
+    ? PRODUCTION_URL
+    : (import.meta.env.VITE_API_URL ?? PRODUCTION_URL);
 
 // Biến để đồng bộ hóa làm mới token
 let isRefreshing = false;

@@ -1,6 +1,6 @@
 ## mobile-app-book
 
-Book app is a mobile application for Android and iOS platforms built by Anh Tester to Test Automation on mobile.
+Book app is a mobile application for Android and iOS platforms (plus a desktop app for Windows and macOS) built by Anh Tester to Test Automation on mobile and desktop.
 
 Web UI: https://book.anhtester.com/
 
@@ -12,7 +12,7 @@ Tải APK Android: https://github.com/anhtester/mobile-app-book/releases/latest
 
 ---
 
-App "Book AnhTester" (quản lý sách, user, khuyến mãi, thể loại, giỏ hàng, đơn hàng) dùng để thực hành kiểm thử UI và mobile (Appium). App là **Hybrid**: giao diện React 19 + Vite + MUI chạy trong WebView, đóng gói Android/iOS bằng **Capacitor 7** (`appId: com.anhtester.book`). Bản build gọi API production `https://book.anhtester.com`.
+App "Book AnhTester" (quản lý sách, user, khuyến mãi, thể loại, giỏ hàng, đơn hàng) dùng để thực hành kiểm thử UI và mobile (Appium). App là **Hybrid**: giao diện React 19 + Vite + MUI chạy trong WebView, đóng gói Android/iOS bằng **Capacitor 7** (`appId: com.anhtester.book`) và Windows/macOS bằng **Electron** (mục 5). Bản build gọi API production `https://book.anhtester.com`.
 
 ## Tải APK cài sẵn (không cần build)
 
@@ -35,8 +35,9 @@ APK ký bằng debug keystore. Nếu báo `INSTALL_FAILED_UPDATE_INCOMPATIBLE` t
 2. [Clone và cài thư viện](#2-clone-và-cài-thư-viện)
 3. [Build và chạy trên Android](#3-build-và-chạy-trên-android)
 4. [Build và chạy trên iPhone (macOS)](#4-build-và-chạy-trên-iphone-macos)
-5. [Gợi ý cho Appium](#5-gợi-ý-cho-appium)
-6. [Lỗi thường gặp](#6-lỗi-thường-gặp)
+5. [App desktop Windows / macOS (Electron)](#5-app-desktop-windows--macos-electron)
+6. [Gợi ý cho Appium](#6-gợi-ý-cho-appium)
+7. [Lỗi thường gặp](#7-lỗi-thường-gặp)
 
 ## 1. Yêu cầu
 
@@ -216,7 +217,41 @@ Trong Xcode: target **App** → *Signing & Capabilities* → chọn **Team**, đ
 - Đổi phiên bản: target **App** → *General* → *Identity*, sửa **Version** (giống `versionName` của Android, VD `1.0.1`) và **Build** (số nguyên tăng dần, giống `versionCode`).
 - Menu "Exit app" chỉ có trên Android (Apple không cho app tự thoát).
 
-## 5. Gợi ý cho Appium
+## 5. App desktop Windows / macOS (Electron)
+
+Cùng giao diện React với app mobile, đóng gói thành app desktop bằng Electron để luyện **Appium 4 + driver WinCore** (Windows) hoặc Mac2 (macOS). Code riêng của desktop nằm ở `electron/` (main process, preload, nhãn menu) và `src/desktop/` (nút tỉ lệ giao diện); trên Android / iOS / web các phần này tự ẩn.
+
+### 5.1 Chạy thử từ source
+
+```powershell
+bun install
+bun run desktop              # vite build rồi mở app Electron (lần đầu tự tải Electron ~100 MB)
+```
+
+Sửa giao diện thấy ngay: terminal 1 chạy `bun run dev`, terminal 2 chạy `bun run desktop:dev`. Ở chế độ này `/api` đi qua proxy Vite sang backend local `localhost:4566`.
+
+Bản build gọi API production. Muốn trỏ sang backend khác: `bunx electron . --api-url=http://localhost:4566` (hoặc biến môi trường `BOOK_API_URL`). App gọi `/api` qua main process nên **không cần bật CORS** cho app desktop.
+
+### 5.2 Build bản cài
+
+| Nền tảng | Lệnh (chạy trên đúng hệ điều hành đó) | Kết quả trong `release/` |
+|---|---|---|
+| Windows | `bun run desktop:dist:win` | `Book-AnhTester-<version>-win-x64.exe` (bộ cài) và `win-unpacked/Book AnhTester.exe` (chạy luôn, không cần cài) |
+| macOS | `bun run desktop:dist:mac` | `Book-AnhTester-<version>-mac-universal.dmg` (chạy cả chip Intel lẫn Apple Silicon) |
+
+Bản cài **chưa ký số**:
+- Windows: SmartScreen cảnh báo → bấm *More info* → *Run anyway*. Cài vào `%LOCALAPPDATA%\Programs\Book AnhTester\`.
+- macOS: ký ad-hoc. Máy khác mở lần đầu bị Gatekeeper chặn → chuột phải vào app → *Open*, hoặc chạy `xattr -cr "/Applications/Book AnhTester.app"`.
+
+### 5.3 Tính năng riêng của bản desktop
+
+- **Tỉ lệ giao diện** kiểu Telegram: 80% → 200%, mỗi nấc 10%. Đổi bằng nút `100%` trên thanh đầu trang (bảng có nút −, thanh trượt, nút +, *Reset to 100%*), phím tắt `Ctrl +` / `Ctrl −` / `Ctrl 0` (macOS dùng `⌘`), `Ctrl` + lăn chuột, hoặc menu **View**. App nhớ tỉ lệ cho lần mở sau.
+- **Menu cửa sổ** File / Edit / View / Help đổi ngôn ngữ vi ⇄ en theo app. *Help → About* mở hộp thoại native.
+- Tiêu đề cửa sổ cố định là `Book AnhTester`. Cửa sổ nhớ vị trí và kích thước.
+- Thanh cuộn mảnh kiểu app desktop, chỉ hiện khi rê chuột vào vùng cuộn.
+- Cài đặt (tỉ lệ, kích thước cửa sổ) lưu ở `%APPDATA%\Book AnhTester\desktop-settings.json` (macOS: `~/Library/Application Support/Book AnhTester/`). Xoá file này để về mặc định.
+
+## 6. Gợi ý cho Appium
 
 | | Bản release | Bản debug |
 |---|---|---|
@@ -235,14 +270,27 @@ driver.findElement(AppiumBy.androidUIAutomator(
 
 App có 2 ngôn ngữ (vi/en): `id` không đổi theo ngôn ngữ, còn chữ hiển thị và `content-desc` thì đổi, nên ưu tiên locator theo `resource-id`.
 
-## 6. Lỗi thường gặp
+**Windows (app desktop):** cài Appium 4 và driver WinCore (`npm install -g appium@4`, `appium driver install wincore`), không cần WinAppDriver.
+
+| Capability | Giá trị |
+|---|---|
+| `platformName` | `Windows` |
+| `appium:automationName` | `Wincore` |
+| `appium:app` | `C:\Users\<tên>\AppData\Local\Programs\Book AnhTester\Book AnhTester.exe` (hoặc `release\win-unpacked\Book AnhTester.exe`) |
+| `ms:waitForAppLaunch` | `30` |
+
+`id` của thẻ HTML hiện ra thành **AutomationId** trong cây UI Automation (cùng tên với `resource-id` trên Android), nên tìm bằng `AppiumBy.accessibilityId("sign-in-email")`. Phần tử có `id` mà chỉ chứa chữ (VD dòng lỗi `sign-in-email-helper-text`) bình thường bị Chromium gộp mất id; bản desktop tự gắn `aria-label` = chữ đó (`electron/preload.cjs`) nên vẫn tìm được theo AutomationId, Name là nội dung chữ. Chữ hiển thị / `aria-label` là thuộc tính **Name** (`AppiumBy.name("Login account")`). `data-testid` **không** hiện ra trên Windows. Menu cửa sổ (File, View...) tìm theo Name.
+
+WinCore click bằng chuột thật vào giữa phần tử: phần tử nằm ngoài vùng nhìn thấy thì gọi `windows: scrollIntoView` trước, phím tắt thì đưa cửa sổ app lên trước (`windows: setFocus`), nếu không chuột / phím sẽ rơi vào app khác. Framework mẫu (Java, TestNG, Allure): repo `appium-java-v4`, suite `Suite_BookApp_Windows.xml`.
+
+## 7. Lỗi thường gặp
 
 | Lỗi | Cách xử lý |
 |---|---|
 | `bun: command not found` sau khi cài | Mở lại terminal / editor để nhận `PATH` mới (`%USERPROFILE%\.bun\bin`) |
 | `invalid source release: 21` | `JAVA_HOME` đang trỏ JDK 17, đổi sang JDK 21 |
 | `SDK location not found` | Chưa đặt `ANDROID_HOME`, hoặc tạo `android/local.properties` với dòng `sdk.dir=<đường dẫn SDK>` (Windows viết `\\`) |
-| `Unable to establish loopback connection` khi chạy Gradle (Windows) | Đường dẫn TEMP quá dài: tạo thư mục `C:\gtmp` rồi `$env:TEMP='C:\gtmp'; $env:TMP='C:\gtmp'; $env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\gtmp'` |
+| `Unable to establish loopback connection` khi chạy Gradle hoặc test Appium Java (Windows) | Đường dẫn TEMP quá dài: tạo thư mục `C:\gtmp` rồi `$env:TEMP='C:\gtmp'; $env:TMP='C:\gtmp'; $env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\gtmp'` |
 | `cap sync` báo thiếu web assets | Chưa có `dist/`: chạy `bun run build:android` (không chạy riêng `cap sync`) |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Bản đang cài ký bằng key khác: `adb uninstall com.anhtester.book` (mất dữ liệu app) rồi cài lại |
 | `INSTALL_FAILED_VERSION_DOWNGRADE` | APK định cài có `versionCode` nhỏ hơn bản trên máy: gỡ bản cũ, hoặc tăng `versionCode` (mục 3.7) |

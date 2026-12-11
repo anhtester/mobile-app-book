@@ -81,6 +81,18 @@ export const vi: typeof en = {
     logout: 'Đăng xuất',
     menu: 'Menu tài khoản',
   },
+  // Bản desktop (Electron): tỉ lệ giao diện kiểu Telegram (src/desktop/zoom-control.tsx)
+  desktop: {
+    zoom: {
+      button: 'Tỉ lệ giao diện: {{value}}%',
+      title: 'Tỉ lệ giao diện',
+      description: 'Phóng to hoặc thu nhỏ chữ và toàn bộ giao diện.',
+      zoomIn: 'Phóng to',
+      zoomOut: 'Thu nhỏ',
+      reset: 'Về 100%',
+      shortcuts: 'Phím tắt: {{mod}} + / {{mod}} − / {{mod}} 0, hoặc {{mod}} + lăn chuột',
+    },
+  },
   auth: {
     ...authNs,
     backToHome: 'Về trang chủ',

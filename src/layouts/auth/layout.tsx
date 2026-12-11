@@ -3,10 +3,13 @@ import type { CSSObject, Breakpoint } from '@mui/material/styles';
 import { merge } from 'es-toolkit';
 import { useTranslation } from 'react-i18next';
 
+import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 
 import { RouterLink } from 'src/routes/components';
+
+import { ZoomControl } from 'src/desktop/zoom-control';
 
 import { Logo } from 'src/components/logo';
 import { Iconify } from 'src/components/iconify';
@@ -56,7 +59,13 @@ export function AuthLayout({
       ),
       leftArea: <Logo />,
       // Dropdown đổi ngôn ngữ (link "Need help?" cũ trỏ `#`, đã bỏ)
-      rightArea: <LanguageDropdown />,
+      rightArea: (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {/* Chỉ bản desktop: tỉ lệ giao diện */}
+          <ZoomControl />
+          <LanguageDropdown />
+        </Box>
+      ),
     };
 
     return (

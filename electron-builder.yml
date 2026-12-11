@@ -1,0 +1,44 @@
+# Đóng gói bản desktop (Electron). Lệnh: `bun run desktop:dist:win` (trên Windows), `bun run desktop:dist:mac` (trên macOS).
+# Kết quả ở `release/` (đã gitignore).
+appId: com.anhtester.book.desktop
+productName: Book AnhTester
+copyright: Copyright © Anh Tester
+artifactName: Book-AnhTester-${version}-${os}-${arch}.${ext}
+
+directories:
+  output: release
+  buildResources: electron/resources
+
+# Giao diện đã bundle hết vào dist/ ⇒ app không cần node_modules nào lúc chạy
+files:
+  - dist/**/*
+  - electron/*.cjs
+  - electron/resources/icon.png
+  - package.json
+  - '!node_modules/**/*'
+npmRebuild: false
+
+win:
+  icon: electron/resources/icon.png
+  target:
+    - nsis
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Book AnhTester
+
+mac:
+  icon: electron/resources/icon.png
+  category: public.app-category.education
+  target:
+    - dmg
+  # Ký ad-hoc (không cần tài khoản Apple Developer). Máy khác mở lần đầu: chuột phải > Open,
+  # hoặc `xattr -cr "/Applications/Book AnhTester.app"`.
+  identity: '-'
+  hardenedRuntime: false
+
+dmg:
+  title: Book AnhTester

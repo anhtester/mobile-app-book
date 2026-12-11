@@ -1,8 +1,11 @@
 {
   "name": "book-ui-minimal",
+  "productName": "Book AnhTester",
   "author": "khan-tran",
   "licence": "MIT",
   "version": "3.0.0",
+  "description": "Book AnhTester - app demo để thực hành kiểm thử (web, Android, iOS, desktop)",
+  "main": "electron/main.cjs",
   "private": false,
   "type": "module",
   "scripts": {
@@ -26,7 +29,11 @@
     "re:build-npm": "npm run clean && npm install && npm run build",
     "tsc:dev": "yarn dev & yarn tsc:watch",
     "tsc:watch": "tsc --noEmit --watch",
-    "tsc:print": "npx tsc --showConfig"
+    "tsc:print": "npx tsc --showConfig",
+    "desktop": "bun vite build && electron .",
+    "desktop:dev": "ELECTRON_DEV_URL=http://localhost:3039 electron .",
+    "desktop:dist:win": "bun vite build && electron-builder --win nsis --x64",
+    "desktop:dist:mac": "bun vite build && electron-builder --mac dmg --universal"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.4",
@@ -79,6 +86,8 @@
     "@typescript-eslint/parser": "^8.29.0",
     "@vitejs/plugin-react": "^5.0.4",
     "babel-plugin-react-compiler": "^1.0.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.23.0",
     "eslint-import-resolver-typescript": "^4.3.1",
     "eslint-plugin-import": "^2.31.0",
