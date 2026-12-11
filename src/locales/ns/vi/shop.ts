@@ -7,6 +7,7 @@ export const shop: Translation<typeof en> = {
   cart: {
     title: 'Giỏ hàng',
     count: '{{count}} sản phẩm',
+    count_one: '{{count}} sản phẩm',
     empty: 'Giỏ hàng đang trống',
     emptyHint: 'Ghé nhà sách và thêm những cuốn bạn thích nhé.',
     browse: 'Xem sách',
@@ -95,6 +96,7 @@ export const shop: Translation<typeof en> = {
     all: 'Tất cả',
     placedAt: 'Đặt ngày {{date}}',
     itemsCount: '{{count}} sản phẩm',
+    itemsCount_one: '{{count}} sản phẩm',
     detail: 'Chi tiết đơn hàng',
     back: 'Đơn hàng của tôi',
     cancel: 'Huỷ đơn',
@@ -114,6 +116,7 @@ export const shop: Translation<typeof en> = {
   },
   shortcut: {
     cartHint: '{{count}} cuốn trong giỏ',
+    cartHint_one: '{{count}} cuốn trong giỏ',
     ordersHint: 'Theo dõi hoặc huỷ đơn bạn đã đặt',
   },
 };

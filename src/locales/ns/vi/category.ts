@@ -9,6 +9,7 @@ export const category: Translation<typeof en> = {
   newCategory: 'Thêm danh mục',
   searchPlaceholder: 'Tìm danh mục...',
   summary: '{{count}} danh mục · {{links}} lượt gắn sách',
+  summary_one: '{{count}} danh mục · {{links}} lượt gắn sách',
   summaryFiltered: '{{shown}} / {{count}} danh mục · {{links}} / {{totalLinks}} lượt gắn sách',
   columns: {
     name: 'Tên',

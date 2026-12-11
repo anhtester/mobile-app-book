@@ -12,6 +12,7 @@ const {
   dialog,
   ipcMain,
   protocol,
+  screen,
   BrowserWindow,
 } = require('electron');
 
@@ -340,8 +341,23 @@ function showAbout() {
 
 // ---------------------------------------------------------------------- window
 
+/**
+ * Vị trí cửa sổ đã lưu chỉ dùng lại khi còn nằm trên một màn hình đang cắm (ít nhất 100×100 px nhìn thấy).
+ * Lần trước đặt ở màn hình phụ đã rút ra thì bỏ x / y để cửa sổ mở giữa màn hình chính, không bị "mất tích".
+ */
+function restorableBounds() {
+  const saved = settings.bounds;
+  if (!saved || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return saved ?? {};
+  const visible = screen.getAllDisplays().some(({ workArea: a }) => {
+    const w = Math.min(saved.x + saved.width, a.x + a.width) - Math.max(saved.x, a.x);
+    const h = Math.min(saved.y + saved.height, a.y + a.height) - Math.max(saved.y, a.y);
+    return w >= 100 && h >= 100;
+  });
+  return visible ? saved : { width: saved.width, height: saved.height };
+}
+
 function createWindow() {
-  const bounds = settings.bounds ?? {};
+  const bounds = restorableBounds();
   mainWindow = new BrowserWindow({
     width: bounds.width ?? 1200,
     height: bounds.height ?? 820,

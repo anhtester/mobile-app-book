@@ -6,6 +6,7 @@ export const category = {
   newCategory: 'New category',
   searchPlaceholder: 'Search category...',
   summary: '{{count}} categories · {{links}} book links',
+  summary_one: '{{count}} category · {{links}} book links',
   summaryFiltered: '{{shown}} of {{count}} categories · {{links}} of {{totalLinks}} book links',
   columns: {
     name: 'Name',

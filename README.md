@@ -255,7 +255,7 @@ Bản cài **chưa ký số**:
 
 - **Tỉ lệ giao diện** kiểu Telegram: 80% → 200%, mỗi nấc 10%. Đổi bằng nút `100%` trên thanh đầu trang (bảng có nút −, thanh trượt, nút +, *Reset to 100%*), phím tắt `Ctrl +` / `Ctrl −` / `Ctrl 0` (macOS dùng `⌘`), `Ctrl` + lăn chuột, hoặc menu **View**. App nhớ tỉ lệ cho lần mở sau.
 - **Menu cửa sổ** File / Edit / View / Help đổi ngôn ngữ vi ⇄ en theo app. *Help → About* mở hộp thoại native.
-- **Cập nhật phiên bản** (Windows, bản đã cài): mở app khoảng 8 giây là tự kiểm tra ngầm, chỉ báo khi có bản mới. Kiểm tra tay ở *Help → Check for updates…*. Có bản mới thì chọn *Download and install*, tải xong chọn *Restart now* (hoặc *Later*: tự cài khi thoát app). macOS và bản chạy từ source chỉ báo phiên bản và mở trang tải. Test automation mở app với tham số `--no-update-check` để hộp thoại cập nhật không chen vào giữa test.
+- **Cập nhật phiên bản** (Windows, bản đã cài): mở app khoảng 8 giây là tự kiểm tra ngầm, chỉ báo khi có bản mới. Kiểm tra tay ở *Help → Check for updates…*. Có bản mới thì chọn *Download and install*, tải xong chọn *Restart now* (hoặc *Later*: tự cài khi thoát app). macOS và bản chạy từ source so phiên bản với release *Latest* trên GitHub: có bản mới thì báo và mở trang tải (tự cài trên Mac cần ký Apple Developer ID). Test automation mở app với tham số `--no-update-check` để hộp thoại cập nhật không chen vào giữa test.
 - Tiêu đề cửa sổ cố định là `Book AnhTester`. Cửa sổ nhớ vị trí và kích thước.
 - Thanh cuộn mảnh kiểu app desktop, chỉ hiện khi rê chuột vào vùng cuộn.
 - Cài đặt (tỉ lệ, kích thước cửa sổ) lưu ở `%APPDATA%\Book AnhTester\desktop-settings.json` (macOS: `~/Library/Application Support/Book AnhTester/`). Xoá file này để về mặc định.
