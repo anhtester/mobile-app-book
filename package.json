@@ -3,7 +3,7 @@
   "productName": "Book AnhTester",
   "author": "khan-tran",
   "licence": "MIT",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "description": "Book AnhTester - app demo để thực hành kiểm thử (web, Android, iOS, desktop)",
   "main": "electron/main.cjs",
   "private": false,

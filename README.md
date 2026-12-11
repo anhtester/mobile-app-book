@@ -239,6 +239,8 @@ Bản build gọi API production. Muốn trỏ sang backend khác: `bunx electro
 | Windows | `bun run desktop:dist:win` | `Book-AnhTester-<version>-win-x64.exe` (bộ cài) và `win-unpacked/Book AnhTester.exe` (chạy luôn, không cần cài) |
 | macOS | `bun run desktop:dist:mac` | `Book-AnhTester-<version>-mac-universal.dmg` (chạy cả chip Intel lẫn Apple Silicon) |
 
+Phiên bản app desktop lấy từ `"version"` trong `package.json` (hiện `1.0.0`, khớp `versionName` của APK Android). Ra bản mới thì tăng số này cùng lúc với Android (mục 3.7) và iOS.
+
 Bản cài **chưa ký số**:
 - Windows: SmartScreen cảnh báo → bấm *More info* → *Run anyway*. Cài vào `%LOCALAPPDATA%\Programs\Book AnhTester\`.
 - macOS: ký ad-hoc. Máy khác mở lần đầu bị Gatekeeper chặn → chuột phải vào app → *Open*, hoặc chạy `xattr -cr "/Applications/Book AnhTester.app"`.
