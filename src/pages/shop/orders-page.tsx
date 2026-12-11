@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Box, Tab, Card, Tabs, Stack, Skeleton, Typography } from '@mui/material';
+import { Box, Tab, Card, Tabs, Stack, Skeleton, Typography, useMediaQuery } from '@mui/material';
 
 import { RouterLink } from 'src/routes/components';
 import { useAuthCheck } from 'src/routes/hooks/use-auth-check';
@@ -44,17 +44,25 @@ export default function OrdersPage() {
     )
   );
   const list = data?.list ?? [];
+  const isPhone = useMediaQuery((theme) => theme.breakpoints.down('sm'));
 
   return (
     <DashboardContent>
       <Title>{`${t('shop.orders.title')} - ${CONFIG.appName}`}</Title>
       <PageHeader icon="solar:bill-list-bold-duotone" tone="teal" title={t('shop.orders.title')} />
 
+      {/* Điện thoại: 3 tab chia đều bề ngang. Màn rộng (desktop, tablet): tab vừa chữ, dồn trái, đường kẻ
+          dưới chạy hết bề ngang làm mép trên của danh sách (fullWidth trên 2000px nhìn như 3 chữ lơ lửng) */}
       <Tabs
         value={status}
         onChange={(_, v) => setStatus(v)}
-        variant="fullWidth"
-        sx={{ mb: 2.5 }}
+        variant={isPhone ? 'fullWidth' : 'standard'}
+        sx={{
+          mb: 2.5,
+          borderBottom: 1,
+          borderColor: 'divider',
+          ...(!isPhone && { '& .MuiTab-root': { minWidth: 120, px: 3 } }),
+        }}
         data-testid="orders-status-tabs"
       >
         <Tab value="" id="orders-tab-all" label={t('shop.orders.all')} />

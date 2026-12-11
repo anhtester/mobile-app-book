@@ -41,3 +41,4 @@ package-lock.json
 android
 # Electron (bản desktop)
 release
+electron/main.bundle.cjs

@@ -16,6 +16,7 @@ const {
 } = require('electron');
 
 const { t } = require('./menu-i18n.cjs');
+const { checkForUpdates } = require('./updater.cjs');
 
 const SCHEME = 'app';
 const HOST = 'book';
@@ -258,6 +259,7 @@ function buildMenu() {
             label: app.name,
             submenu: [
               { label: t(language, 'about'), click: showAbout },
+              { label: t(language, 'checkUpdates'), click: () => runUpdateCheck(false) },
               { type: 'separator' },
               { role: 'hide' },
               { role: 'hideOthers' },
@@ -299,12 +301,23 @@ function buildMenu() {
       submenu: [
         { id: 'menu-website', label: t(language, 'website'), click: () => shell.openExternal(WEBSITE) },
         { id: 'menu-api-docs', label: t(language, 'apiDocs'), click: () => shell.openExternal(`${WEBSITE}/swagger`) },
-        ...(isMac ? [] : [{ type: 'separator' }, { id: 'menu-about', label: t(language, 'about'), click: showAbout }]),
+        ...(isMac
+          ? []
+          : [
+              { type: 'separator' },
+              { id: 'menu-check-updates', label: t(language, 'checkUpdates'), click: () => runUpdateCheck(false) },
+              { id: 'menu-about', label: t(language, 'about'), click: showAbout },
+            ]),
       ],
     },
   ];
 
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/** Kiểm tra bản mới (electron/updater.cjs). silent = true: kiểm tra ngầm lúc mở app */
+function runUpdateCheck(silent) {
+  checkForUpdates({ getWindow: () => mainWindow, getLanguage: () => language, silent });
 }
 
 function showAbout() {
@@ -353,7 +366,13 @@ function createWindow() {
   // Tiêu đề cửa sổ cố định (không đổi theo <title> từng trang) để Appium WinCore / Mac2 bắt cửa sổ ổn định
   mainWindow.on('page-title-updated', (event) => event.preventDefault());
   if (settings.maximized) mainWindow.maximize();
-  mainWindow.once('ready-to-show', () => mainWindow?.show());
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.show();
+    // Kiểm tra ngầm sau vài giây (chờ app báo ngôn ngữ cho menu); chỉ lên tiếng khi có bản mới.
+    // Test automation mở app với `--no-update-check` để hộp thoại cập nhật không chen vào giữa test.
+    const skip = process.argv.includes('--no-update-check') || process.env.BOOK_NO_UPDATE_CHECK;
+    if (app.isPackaged && !skip) setTimeout(() => runUpdateCheck(true), 8000);
+  });
 
   const { webContents } = mainWindow;
   webContents.on('dom-ready', () => webContents.insertCSS(DESKTOP_CSS));

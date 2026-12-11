@@ -9,14 +9,26 @@ directories:
   output: release
   buildResources: electron/resources
 
-# Giao diện đã bundle hết vào dist/ ⇒ app không cần node_modules nào lúc chạy
+# Giao diện đã bundle hết vào dist/; main process (kèm electron-updater) gộp thành electron/main.bundle.cjs
+# bằng `bun run desktop:bundle-main` ⇒ app không cần node_modules nào lúc chạy
+extraMetadata:
+  main: electron/main.bundle.cjs
 files:
   - dist/**/*
-  - electron/*.cjs
+  - electron/main.bundle.cjs
+  - electron/preload.cjs
   - electron/resources/icon.png
   - package.json
   - '!node_modules/**/*'
 npmRebuild: false
+
+# Nơi app tìm bản mới (electron-updater): release "Latest" của repo này. Mỗi bản phát hành phải tải lên
+# cùng release: bộ cài .exe, .exe.blockmap và latest.yml (đều nằm trong release/ sau khi build).
+publish:
+  provider: github
+  owner: anhtester
+  repo: mobile-app-book
+  releaseType: release
 
 win:
   icon: electron/resources/icon.png

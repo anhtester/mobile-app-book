@@ -32,8 +32,9 @@
     "tsc:print": "npx tsc --showConfig",
     "desktop": "bun vite build && electron .",
     "desktop:dev": "ELECTRON_DEV_URL=http://localhost:3039 electron .",
-    "desktop:dist:win": "bun vite build && electron-builder --win nsis --x64",
-    "desktop:dist:mac": "bun vite build && electron-builder --mac dmg --universal"
+    "desktop:dist:win": "bun vite build && bun run desktop:bundle-main && electron-builder --win nsis --x64 --publish never",
+    "desktop:dist:mac": "bun vite build && bun run desktop:bundle-main && electron-builder --mac dmg --universal --publish never",
+    "desktop:bundle-main": "bun build electron/main.cjs --target=node --format=cjs --external electron --outfile=electron/main.bundle.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.4",
@@ -57,6 +58,7 @@
     "axios": "^1.12.2",
     "color": "^5.0.2",
     "dayjs": "^1.11.13",
+    "electron-updater": "^6.8.11",
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",

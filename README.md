@@ -243,6 +243,8 @@ Bản build gọi API production. Muốn trỏ sang backend khác: `bunx electro
 | Windows | `bun run desktop:dist:win` | `Book-AnhTester-<version>-win-x64.exe` (bộ cài) và `win-unpacked/Book AnhTester.exe` (chạy luôn, không cần cài) |
 | macOS | `bun run desktop:dist:mac` | `Book-AnhTester-<version>-mac-universal.dmg` (chạy cả chip Intel lẫn Apple Silicon) |
 
+**Phát hành bản mới (để app đã cài tự cập nhật):** tăng `"version"`, chạy `bun run desktop:dist:win`, rồi tải **cả ba file** trong `release/` lên release *Latest* trên GitHub: `Book-AnhTester-<version>-win-x64.exe`, file `.exe.blockmap` cùng tên và `latest.yml`. App đọc `latest.yml` của release *Latest* (`electron-builder.yml` → `publish`) để biết có bản mới không. Thiếu `latest.yml` thì app báo không kiểm tra được.
+
 Phiên bản app desktop lấy từ `"version"` trong `package.json` (hiện `1.0.0`, khớp `versionName` của APK Android). Ra bản mới thì tăng số này cùng lúc với Android (mục 3.7) và iOS.
 
 Bản cài **chưa ký số**:
@@ -253,6 +255,7 @@ Bản cài **chưa ký số**:
 
 - **Tỉ lệ giao diện** kiểu Telegram: 80% → 200%, mỗi nấc 10%. Đổi bằng nút `100%` trên thanh đầu trang (bảng có nút −, thanh trượt, nút +, *Reset to 100%*), phím tắt `Ctrl +` / `Ctrl −` / `Ctrl 0` (macOS dùng `⌘`), `Ctrl` + lăn chuột, hoặc menu **View**. App nhớ tỉ lệ cho lần mở sau.
 - **Menu cửa sổ** File / Edit / View / Help đổi ngôn ngữ vi ⇄ en theo app. *Help → About* mở hộp thoại native.
+- **Cập nhật phiên bản** (Windows, bản đã cài): mở app khoảng 8 giây là tự kiểm tra ngầm, chỉ báo khi có bản mới. Kiểm tra tay ở *Help → Check for updates…*. Có bản mới thì chọn *Download and install*, tải xong chọn *Restart now* (hoặc *Later*: tự cài khi thoát app). macOS và bản chạy từ source chỉ báo phiên bản và mở trang tải. Test automation mở app với tham số `--no-update-check` để hộp thoại cập nhật không chen vào giữa test.
 - Tiêu đề cửa sổ cố định là `Book AnhTester`. Cửa sổ nhớ vị trí và kích thước.
 - Thanh cuộn mảnh kiểu app desktop, chỉ hiện khi rê chuột vào vùng cuộn.
 - Cài đặt (tỉ lệ, kích thước cửa sổ) lưu ở `%APPDATA%\Book AnhTester\desktop-settings.json` (macOS: `~/Library/Application Support/Book AnhTester/`). Xoá file này để về mặc định.
