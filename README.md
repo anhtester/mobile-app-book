@@ -10,6 +10,8 @@ Tổng hợp mobile-app-demo: https://github.com/anhtester/mobile-app-demo
 
 Tải APK Android: https://github.com/anhtester/mobile-app-book/releases/latest
 
+Tải app desktop Windows: https://github.com/anhtester/mobile-app-book/releases/download/v1.0.0/Book-AnhTester-1.0.0-win-x64.exe
+
 ---
 
 App "Book AnhTester" (quản lý sách, user, khuyến mãi, thể loại, giỏ hàng, đơn hàng) dùng để thực hành kiểm thử UI và mobile (Appium). App là **Hybrid**: giao diện React 19 + Vite + MUI chạy trong WebView, đóng gói Android/iOS bằng **Capacitor 7** (`appId: com.anhtester.book`) và Windows/macOS bằng **Electron** (mục 5). Bản build gọi API production `https://book.anhtester.com`.
@@ -26,6 +28,8 @@ Cài lên emulator hoặc điện thoại đang cắm (cần `adb`, xem [Yêu c�
 ```powershell
 adb install -r book-anhtester-1.0.0.apk
 ```
+
+**App desktop Windows 10/11 (64-bit):** tải [Book-AnhTester-1.0.0-win-x64.exe](https://github.com/anhtester/mobile-app-book/releases/download/v1.0.0/Book-AnhTester-1.0.0-win-x64.exe) (khoảng 120 MB) rồi chạy để cài. Bộ cài chưa ký số: SmartScreen cảnh báo thì bấm *More info* → *Run anyway*. Chi tiết ở [mục 5](#5-app-desktop-windows--macos-electron).
 
 APK ký bằng debug keystore. Nếu báo `INSTALL_FAILED_UPDATE_INCOMPATIBLE` thì máy đang có bản `com.anhtester.book` ký bằng key khác: chạy `adb uninstall com.anhtester.book` rồi cài lại. Muốn sửa code hoặc build iOS thì làm theo các mục bên dưới.
 
