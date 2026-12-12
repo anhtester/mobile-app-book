@@ -132,10 +132,17 @@ export function BookView() {
         variant="body2"
         color="text.secondary"
         sx={{ mb: 2, scrollMarginTop: 96 }}
+        id="book-results"
         data-testid="book-results"
       >
-        {t('bookstore.results', { from, to, total })}
-        {config.searchName && ` ${t('bookstore.resultsFor', { keyword: config.searchName })}`}
+        {/* Một chuỗi duy nhất: Chromium trên Windows tách nhiều mẩu chữ thành nhiều nút Text trong cây
+            UI Automation, Appium WinCore chỉ đọc được mẩu đầu (thiếu từ khoá tìm kiếm) */}
+        {[
+          t('bookstore.results', { from, to, total }),
+          config.searchName && t('bookstore.resultsFor', { keyword: config.searchName }),
+        ]
+          .filter(Boolean)
+          .join(' ')}
       </Typography>
 
       <Grid
